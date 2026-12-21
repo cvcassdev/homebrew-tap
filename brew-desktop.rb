@@ -2,7 +2,7 @@ class BrewDesktop < Formula
   desc "Create and register .desktop launcher entries for Homebrew binaries and scripts"
   homepage "https://github.com"
   url "file:///dev/null"
-  version "1.0.0"
+  version "1.0.1"
   sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
   def install
@@ -37,6 +37,8 @@ EOF
       command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 || true
       echo "Created $apps_dir/${slug}.desktop"
     EOS
+
+    chmod 0755, bin/"brew-desktop"
   end
 
   test do
