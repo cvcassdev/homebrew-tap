@@ -1,0 +1,71 @@
+name: Auto-Update SDRconnect Formula
+
+on:
+  schedule:
+    # Runs every Monday at 12:00 UTC
+    - cron: '0 12 * * 1'
+  # Adds a manual "Run workflow" button in the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-formula:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check SDRplay installer for updates
+        run: |
+          HOST="https://sdrplay.com"
+          BASE="${HOST}/software"
+
+          # Fetch the latest build hashes from SDRplay's install.sh
+          INSTALL_SH=$(curl -fsSL "${BASE}/install.sh")
+          NEW_SDR_BUILD=$(echo "$INSTALL_SH" | grep -m1 '^SDRCONNECT_GITBUILD=' | cut -d'"' -f2)
+          NEW_RIG_BUILD=$(echo "$INSTALL_SH" | grep -m1 '^RIGCONTROL_GITBUILD=' | cut -d'"' -f2)
+
+          if [[ -z "$NEW_SDR_BUILD" || -z "$NEW_RIG_BUILD" ]]; then
+            echo "Could not parse build hashes from install.sh"
+            exit 1
+          fi
+
+          # Read current hashes from sdrconnect.rb
+          CUR_SDR_BUILD=$(grep -m1 'version "' sdrconnect.rb | cut -d'"' -f2)
+          CUR_RIG_BUILD=$(grep -m1 'rigcontrol_linux-x64_' sdrconnect.rb | sed -E 's/.*rigcontrol_linux-x64_([0-9a-f]+)\.tar\.gz.*/\1/')
+
+          echo "Current: SDR=$CUR_SDR_BUILD | RigControl=$CUR_RIG_BUILD"
+          echo "Latest:  SDR=$NEW_SDR_BUILD | RigControl=$NEW_RIG_BUILD"
+
+          if [[ "$CUR_SDR_BUILD" == "$NEW_SDR_BUILD" && "$CUR_RIG_BUILD" == "$NEW_RIG_BUILD" ]]; then
+            echo "Already up to date!"
+            exit 0
+          fi
+
+          # Fetch new SHA-256 checksums for x86_64
+          NEW_SDR_SHA=$(curl -fsSL "${BASE}/sdrconnect_linux-x64_${NEW_SDR_BUILD}.tar.gz.sha256" | awk '{print $1}')
+          NEW_RIG_SHA=$(curl -fsSL "${BASE}/rigcontrol_linux-x64_${NEW_RIG_BUILD}.tar.gz.sha256" | awk '{print $1}')
+
+          CUR_SDR_SHA=$(grep -A1 'sdrconnect_linux-x64_' sdrconnect.rb | grep 'sha256' | cut -d'"' -f2)
+          CUR_RIG_SHA=$(grep -A1 'rigcontrol_linux-x64_' sdrconnect.rb | grep 'sha256' | cut -d'"' -f2)
+
+          # Update sdrconnect.rb
+          sed -i "s/${CUR_SDR_BUILD}/${NEW_SDR_BUILD}/g" sdrconnect.rb
+          sed -i "s/${CUR_RIG_BUILD}/${NEW_RIG_BUILD}/g" sdrconnect.rb
+          sed -i "s/${CUR_SDR_SHA}/${NEW_SDR_SHA}/g" sdrconnect.rb
+          sed -i "s/${CUR_RIG_SHA}/${NEW_RIG_SHA}/g" sdrconnect.rb
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          if [[ -n $(git status --porcelain) ]]; then
+            git add sdrconnect.rb
+            git commit -m "chore: update sdrconnect formula"
+            git push
+          else
+            echo "No changes to commit."
+          fi
