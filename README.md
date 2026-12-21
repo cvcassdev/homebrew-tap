@@ -74,6 +74,15 @@ Or run it as a background service that starts automatically at login:
 brew services start cvcassdev/tap/sdrconnect
 ```
 
+## Extras
+
+* **`extras/rigctld-gui.py`** — Standalone GTK4 front end for configuring, testing, and managing a `rigctld` systemd user service. Automatically detects the `hamlib` binaries installed by Homebrew (`/home/linuxbrew/.linuxbrew/bin`).
+
+  Run directly after downloading (requires host `python3-gobject` and `gtk4`, pre-installed on Aurora/Bluefin):
+  ```bash
+  python3 rigctld-gui.py
+  ```
+
 ## Checking for Updates
 
 This formula includes a `livecheck` block that tracks the latest build hash from SDRplay's official Linux installer script:
@@ -83,4 +92,4 @@ brew livecheck cvcassdev/tap/sdrconnect
 
 ## License
 
-The Homebrew formula in this repository is provided as-is. `SDRconnect` and `RigControl` are proprietary software distributed by [SDRplay Limited](https://sdrplay.com) under the SDRplay End User Licence Agreement.
+The Homebrew formula and helper scripts in this repository are provided as-is. `SDRconnect` and `RigControl` are proprietary software distributed by [SDRplay Limited](https://sdrplay.com) under the SDRplay End User Licence Agreement.
