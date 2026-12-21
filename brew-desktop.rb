@@ -1,8 +1,8 @@
 class BrewDesktop < Formula
-  desc "Create and register .desktop launcher entries for Homebrew binaries and scripts"
+  desc "Create, export, and remove .desktop launcher entries for Homebrew binaries and scripts"
   homepage "https://github.com"
   url "file:///dev/null"
-  version "1.2.0"
+  version "1.3.0"
   sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
   def install
@@ -18,6 +18,7 @@ class BrewDesktop < Formula
         cat <<EOF
 Usage:
   brew-desktop --list                                      Interactively select & export packaged .desktop files
+  brew-desktop --remove                                    Interactively select & remove exported .desktop files
   brew-desktop --export <name.desktop>                     Link an existing Homebrew .desktop file directly
   brew-desktop <AppName> [ExecCommand] [IconNameOrPath]    Create a custom .desktop entry
 EOF
@@ -43,6 +44,19 @@ EOF
           ln -sf "$BREW_PREFIX/share/icons/hicolor/64x64/apps/$icon_name" "$ICONS_DIR/$icon_name"
         fi
         echo "Exported $base -> $APPS_DIR/$base"
+      }
+
+      remove_desktop_file() {
+        local base="$1"
+        local target="$APPS_DIR/$base"
+        if [[ -L "$target" || -f "$target" ]]; then
+          rm -f "$target"
+          local icon_link="$ICONS_DIR/${base%.desktop}.png"
+          [[ -L "$icon_link" ]] && rm -f "$icon_link"
+          echo "Removed $target"
+        else
+          echo "Not found: $target"
+        fi
       }
 
       if [[ $# -lt 1 ]]; then
@@ -85,6 +99,50 @@ EOF
             for num in $selection; do
               if [[ "$num" =~ ^[0-9]+$ ]] && (( num >= 1 && num <= ${#files[@]} )); then
                 export_desktop_file "$(basename "${files[$((num - 1))]}")"
+              else
+                echo "Skipping invalid selection: $num"
+              fi
+            done
+          fi
+
+          refresh_desktop
+          exit 0
+          ;;
+
+        -r|--remove)
+          shopt -s nullglob
+          files=("$APPS_DIR/"*.desktop)
+          shopt -u nullglob
+
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No .desktop files found in $APPS_DIR/"
+            exit 0
+          fi
+
+          echo "Exported / local .desktop files:"
+          for i in "${!files[@]}"; do
+            base="$(basename "${files[$i]}")"
+            origin="[custom]"
+            [[ -L "${files[$i]}" ]] && origin="[homebrew symlink]"
+            printf "  %2d) %-30s %s\n" "$((i + 1))" "$base" "$origin"
+          done
+
+          echo ""
+          read -r -p "Enter number(s) to remove (e.g. 1 or 1 3, 'all', or Enter to cancel): " selection
+
+          if [[ -z "$selection" ]]; then
+            echo "Cancelled."
+            exit 0
+          fi
+
+          if [[ "$selection" == "all" ]]; then
+            for f in "${files[@]}"; do
+              remove_desktop_file "$(basename "$f")"
+            done
+          else
+            for num in $selection; do
+              if [[ "$num" =~ ^[0-9]+$ ]] && (( num >= 1 && num <= ${#files[@]} )); then
+                remove_desktop_file "$(basename "${files[$((num - 1))]}")"
               else
                 echo "Skipping invalid selection: $num"
               fi
