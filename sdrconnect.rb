@@ -76,21 +76,6 @@ class Sdrconnect < Formula
     end
   end
 
-  def post_install
-    user_apps = Pathname.new(Dir.home)/".local/share/applications"
-    user_icons = Pathname.new(Dir.home)/".local/share/icons/hicolor/64x64/apps"
-    user_apps.mkpath
-    user_icons.mkpath
-
-    %w[sdrconnect rigcontrol nrspadministrator nrspupdater].each do |app|
-      ln_sf opt_share/"applications/#{app}.desktop", user_apps/"#{app}.desktop"
-      ln_sf opt_share/"icons/hicolor/64x64/apps/#{app}.png", user_icons/"#{app}.png"
-    end
-
-    system "update-desktop-database", user_apps.to_s if which("update-desktop-database")
-    system "kbuildsycoca6" if which("kbuildsycoca6")
-  end
-
   service do
     run [opt_bin/"SDRconnect", "--server"]
     keep_alive true
