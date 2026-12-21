@@ -2,7 +2,7 @@ class BrewDesktop < Formula
   desc "Create and register .desktop launcher entries for Homebrew binaries and scripts"
   homepage "https://github.com"
   url "file:///dev/null"
-  version "1.0.2"
+  version "1.0.3"
   sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
   def install
@@ -38,6 +38,7 @@ EOF
       echo "Created $apps_dir/${slug}.desktop"
     EOS
 
+    chmod 0755, "brew-desktop"
     bin.install "brew-desktop"
   end
 
