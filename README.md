@@ -118,7 +118,7 @@ brew install cvcassdev/tap/brew-desktop
   ```
   Example:
   ```bash
-  brew-desktop "Rigctld Control" "python3 /var/home/chris/rigctld-gui.py" "network-wired"
+  brew-desktop "Rigctld Control" "python3 /var/home/cvcassdev/rigctld-gui.py" "network-wired"
   ```
 
 ---
