@@ -6,8 +6,7 @@ class BrewDesktop < Formula
   sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
   def install
-    script = libexec/"brew-desktop.sh"
-    script.write <<~'EOS'
+    (libexec/"brew-desktop").write <<~'EOS'
       #!/usr/bin/env bash
       set -euo pipefail
 
@@ -39,11 +38,8 @@ EOF
       echo "Created $apps_dir/${slug}.desktop"
     EOS
 
-    chmod 0755, script
-    (bin/"brew-desktop").write <<~EOS
-      #!/bin/bash
-      exec /usr/bin/env bash "#{script}" "$@"
-    EOS
+    chmod 0755, libexec/"brew-desktop"
+    bin.write_exec_script libexec/"brew-desktop"
   end
 
   test do
