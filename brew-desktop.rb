@@ -2,11 +2,12 @@ class BrewDesktop < Formula
   desc "Create and register .desktop launcher entries for Homebrew binaries and scripts"
   homepage "https://github.com"
   url "file:///dev/null"
-  version "1.0.3"
+  version "1.0.4"
   sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
   def install
-    Pathname.new("brew-desktop").write <<~'EOS'
+    script = libexec/"brew-desktop.sh"
+    script.write <<~'EOS'
       #!/usr/bin/env bash
       set -euo pipefail
 
@@ -38,8 +39,11 @@ EOF
       echo "Created $apps_dir/${slug}.desktop"
     EOS
 
-    chmod 0755, "brew-desktop"
-    bin.install "brew-desktop"
+    chmod 0755, script
+    (bin/"brew-desktop").write <<~EOS
+      #!/bin/bash
+      exec /usr/bin/env bash "#{script}" "$@"
+    EOS
   end
 
   test do
