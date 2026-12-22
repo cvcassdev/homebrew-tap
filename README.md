@@ -1,29 +1,45 @@
 # cvcassdev/homebrew-tap
 
-Personal [Homebrew](https://brew.sh) tap for installing [SDRplay](https://sdrplay.com) software (`SDRconnect` and `RigControl`) and desktop launcher utilities on Linux—ideal for immutable distributions like Universal Blue (Aurora, Bluefin, Bazzite) without needing Distrobox or root containers.
+Personal [Homebrew](https://brew.sh) tap for [SDRplay](https://sdrplay.com) software and desktop launcher utilities on Linux. Ideal for immutable distributions such as Universal Blue (Aurora, Bluefin, Bazzite), with no Distrobox or root containers.
 
-## Available Formulae
+| Formula | What it installs |
+|---|---|
+| `sdrconnect` | `SDRconnect`, `RigControl`, `NRSPAdministrator`, `NRSPUpdater`, with `.desktop` entries and icons |
+| `brew-desktop` | CLI tool to export, create, and remove application menu entries |
 
-* **`sdrconnect`** — Installs `SDRconnect`, `RigControl`, `NRSPAdministrator`, and `NRSPUpdater` along with `.desktop` application entries and icons.
-* **`brew-desktop`** — Interactive CLI utility to export, create, and remove `.desktop` application menu entries (and icons) for Homebrew formulae and custom scripts.
+## Requirements
 
----
+- **OS:** Linux
+- **Architecture:** `sdrconnect` currently supports **x86_64 (Intel/AMD 64-bit) only**. The formula has an arm64 section, but its checksums are placeholders, so installation on ARM will fail.
+- **Root access:** needed once, to add USB permissions
 
-## 1. SDRconnect
+Check your architecture:
 
-### Installation
 ```bash
-brew install cvcassdev/tap/sdrconnect
+uname -m   # must print x86_64 for sdrconnect
 ```
 
-Or add it to your `Brewfile`:
+## Quick start
+
+### 1. Install
+
+```bash
+# sdrconnect: x86_64 only
+brew install cvcassdev/tap/sdrconnect
+brew install cvcassdev/tap/brew-desktop
+```
+
+Or in a `Brewfile`:
+
 ```ruby
 tap "cvcassdev/tap"
-brew "cvcassdev/tap/sdrconnect"
+brew "cvcassdev/tap/sdrconnect"   # x86_64 only
+brew "cvcassdev/tap/brew-desktop"
 ```
 
-### Configure USB Permissions (Required for SDRplay Hardware)
-Because Homebrew runs in user space without root privileges, add the SDRplay `udev` rules once on your host OS so your user account can access connected RSP receivers:
+### 2. Allow USB access
+
+Homebrew can't install system `udev` rules, so add them once on the host:
 
 ```bash
 sudo tee /etc/udev/rules.d/66-sdrplay.rules <<'EOF'
@@ -39,99 +55,93 @@ EOF
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-### Optional: Unlink Homebrew `systemd`
-`sdrconnect` pulls in Homebrew's `systemd` formula for `libudev`. To keep your terminal's `systemctl` command pointed at your host OS's init system:
+Then unplug and reconnect your RSP.
+
+> **Note:** mode `0666` lets any local user or process open the device.
+
+### 3. Add menu entries (optional)
+
 ```bash
-brew unlink systemd
+brew-desktop --export sdrconnect.desktop
+brew-desktop --export rigcontrol.desktop
+brew-desktop --export nrspadministrator.desktop
+brew-desktop --export nrspupdater.desktop
 ```
 
-### Usage
-All four applications can be launched from your terminal (note the capital letters) or exported to your desktop application menu using `brew-desktop`:
+### 4. Run
 
-* **SDRconnect (Main SDR Receiver GUI):**
-  ```bash
-  SDRconnect
-  ```
-* **RigControl (CAT / Transceiver Control GUI):**
-  ```bash
-  RigControl
-  ```
-* **NRSPAdministrator (Networked nRSP-ST Manager):**
-  ```bash
-  NRSPAdministrator
-  ```
-* **NRSPUpdater (nRSP-ST Firmware Updater):**
-  ```bash
-  NRSPUpdater
-  ```
+Command names are case-sensitive.
 
-#### Server Mode
-To run SDRconnect in headless server mode in the foreground:
+| Command | Purpose |
+|---|---|
+| `SDRconnect` | Main SDR receiver GUI |
+| `RigControl` | CAT / transceiver control GUI |
+| `NRSPAdministrator` | Networked nRSP-ST manager |
+| `NRSPUpdater` | nRSP-ST firmware updater |
+
+## Server mode
+
+Run headless in the foreground:
+
 ```bash
 SDRconnect --server
 ```
 
-Or run it as a background service that starts automatically at login:
+Or as a background service that starts at login:
+
 ```bash
 brew services start cvcassdev/tap/sdrconnect
 ```
 
-### Checking for Updates
-`sdrconnect` includes a `livecheck` block (and a weekly GitHub Actions auto-updater) that tracks the latest build hash from SDRplay's official Linux installer script:
+On a machine where nobody logs in, also enable lingering so the service starts at boot:
+
+```bash
+loginctl enable-linger $USER
+```
+
+## brew-desktop reference
+
+Some desktops don't include `/home/linuxbrew/.linuxbrew/share` in `XDG_DATA_DIRS`, so Homebrew apps don't appear in KDE Plasma or GNOME. `brew-desktop` adds them to `~/.local/share/applications/` and refreshes the menu database.
+
+| Command | Action |
+|---|---|
+| `brew-desktop --list` | Pick one, several, or `all` Homebrew entries to export, with 64x64 icons |
+| `brew-desktop --export <file>.desktop` | Export a specific entry |
+| `brew-desktop --remove` | Pick exported or custom entries to remove, with linked icons |
+| `brew-desktop "<AppName>" "[ExecCommand]" "[IconNameOrPath]"` | Create a custom entry |
+
+Custom entry example:
+
+```bash
+brew-desktop "Rigctld Control" "python3 /var/home/cvcassdev/rigctld-gui.py" "network-wired"
+```
+
+## Updates
+
+A `livecheck` block and a weekly GitHub Actions auto-updater track the latest build hash from SDRplay's Linux installer script:
+
 ```bash
 brew livecheck cvcassdev/tap/sdrconnect
 ```
 
----
+## Troubleshooting
 
-## 2. brew-desktop
+**`systemctl` resolves to Homebrew's copy.** `sdrconnect` depends on Homebrew's `systemd` for `libudev`. To use your host's command again:
 
-On Linux distributions where `/home/linuxbrew/.linuxbrew/share` is not included in `XDG_DATA_DIRS`, `.desktop` files installed by Homebrew won't automatically appear in KDE Plasma or GNOME. `brew-desktop` manages symlinking and creating `.desktop` entries in `~/.local/share/applications/` and refreshes the desktop menu database (`update-desktop-database` and `kbuildsycoca6`).
-
-### Installation
 ```bash
-brew install cvcassdev/tap/brew-desktop
+brew unlink systemd
 ```
 
-### Usage
-
-* **Interactively list and export packaged Homebrew `.desktop` files:**
-  ```bash
-  brew-desktop --list
-  ```
-  *(Displays a numbered list of `.desktop` files in `/home/linuxbrew/.linuxbrew/share/applications/` so you can export one, several, or `all`—including matching 64x64 icons.)*
-
-* **Interactively list and remove exported or custom `.desktop` files:**
-  ```bash
-  brew-desktop --remove
-  ```
-  *(Displays a numbered list of `.desktop` files in `~/.local/share/applications/` and removes selected symlinks, custom entries, and linked icons.)*
-
-* **Directly export a specific Homebrew `.desktop` file:**
-  ```bash
-  brew-desktop --export sdrconnect.desktop
-  ```
-
-* **Create a custom `.desktop` entry for a Homebrew binary or standalone script:**
-  ```bash
-  brew-desktop "<AppName>" "[ExecCommand]" "[IconNameOrPath]"
-  ```
-  Example:
-  ```bash
-  brew-desktop "Rigctld Control" "python3 /var/home/cvcassdev/rigctld-gui.py" "network-wired"
-  ```
-
----
+Afterward, check that the apps still launch and detect your radio.
 
 ## Extras
 
-* **`extras/rigctld-gui.py`** — Standalone GTK4 front end for configuring, testing, and managing a `rigctld` systemd user service. Automatically detects the `hamlib` binaries installed by Homebrew (`/home/linuxbrew/.linuxbrew/bin`).
+`extras/rigctld-gui.py` is a GTK4 front end to configure, test, and manage a `rigctld` systemd user service. It detects Homebrew's `hamlib` binaries automatically. It needs the host's `python3-gobject` and `gtk4` (preinstalled on Aurora and Bluefin):
 
-  Run directly after downloading (requires host `python3-gobject` and `gtk4`, pre-installed on Aurora/Bluefin):
-  ```bash
-  python3 rigctld-gui.py
-  ```
+```bash
+python3 rigctld-gui.py
+```
 
 ## License
 
-The Homebrew formulae and helper scripts in this repository are provided as-is. `SDRconnect` and `RigControl` are proprietary software distributed by [SDRplay Limited](https://sdrplay.com) under the SDRplay End User Licence Agreement.
+The formulae and helper scripts are provided as-is. `SDRconnect` and `RigControl` are proprietary software from [SDRplay Limited](https://sdrplay.com), distributed under the SDRplay End User Licence Agreement.
