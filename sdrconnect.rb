@@ -1,10 +1,10 @@
 class Sdrconnect < Formula
   desc "SDRplay software-defined radio receiver and RigControl suite"
-  homepage "https://www.sdrplay.com"
+  homepage "https://sdrplay.com"
   version "136f71c1e"
   license :cannot_represent
 
-  base_url = "https://www.sdrplay.com" + "/software"
+  base_url = "https://sdrplay.com" + "/software"
 
   livecheck do
     url "#{base_url}/install.sh"
@@ -36,6 +36,7 @@ class Sdrconnect < Formula
   depends_on "hamlib"
   depends_on "lame"
   depends_on "libusb"
+  depends_on "openssl@3"
   depends_on "systemd"
   depends_on "util-linux"
 
@@ -43,7 +44,8 @@ class Sdrconnect < Formula
     libexec.install Dir["*"]
     (libexec/"rigcontrol").install resource("rigcontrol")
 
-    lib_env = { LD_LIBRARY_PATH: "#{HOMEBREW_PREFIX}/lib:${LD_LIBRARY_PATH}" }
+    lib_paths = "#{Formula["openssl@3"].opt_lib}:#{HOMEBREW_PREFIX}/lib"
+    lib_env = { LD_LIBRARY_PATH: "#{lib_paths}:${LD_LIBRARY_PATH}" }
     (bin/"SDRconnect").write_env_script libexec/"SDRconnect", lib_env
     (bin/"NRSPAdministrator").write_env_script libexec/"NRSPAdministrator", lib_env
     (bin/"NRSPUpdater").write_env_script libexec/"NRSPUpdater", lib_env
