@@ -160,8 +160,8 @@ def detect_ports():
 class MainWindow(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Hamlib rigctld Control")
-        self.set_default_size(760, 780)
-        self.set_size_request(640, 520)
+        self.set_default_size(760, 840)
+        self.set_size_request(640, 620)
         self.svc_installed = False
         self.svc_active = False
         self._svc_ticks = 0
@@ -177,7 +177,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_child(root)
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-        paned.set_position(520)
+        paned.set_position(460)
         root.append(paned)
 
         # ---- settings (scrollable) ----
@@ -187,7 +187,7 @@ class MainWindow(Gtk.ApplicationWindow):
         paned.set_start_child(scroll)
         paned.set_resize_start_child(True)
         paned.set_shrink_start_child(True)
-        paned.set_shrink_end_child(True)
+        paned.set_shrink_end_child(False)
         paned.set_resize_end_child(False)
         self.build_settings()
 
@@ -237,7 +237,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.log_view = Gtk.TextView(buffer=self.log_buf, editable=False, monospace=True,
                                      wrap_mode=Gtk.WrapMode.WORD_CHAR)
         log_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                        min_content_height=70)
+                                        min_content_height=130)
         log_scroll.set_child(self.log_view)
         bottom.append(log_scroll)
 
