@@ -5,7 +5,7 @@ Personal [Homebrew](https://brew.sh) tap for [SDRplay](https://sdrplay.com) soft
 | Formula | What it installs |
 |---|---|
 | `sdrconnect` | `SDRconnect`, `RigControl`, `NRSPAdministrator`, `NRSPUpdater`, with `.desktop` entries and icons |
-| `brew-desktop` | CLI tool to export, create, and remove application menu entries |
+| `brew-desktop` | Interactive CLI utility to export, create, and remove application menu entries |
 
 ## Requirements
 
@@ -105,9 +105,9 @@ Some desktops don't include `/home/linuxbrew/.linuxbrew/share` in `XDG_DATA_DIRS
 
 | Command | Action |
 |---|---|
-| `brew-desktop --list` | Pick one, several, or `all` Homebrew entries to export, with 64x64 icons |
+| `brew-desktop --list` | **Interactive:** shows a numbered list of Homebrew entries; export one, several, or `all`, with 64x64 icons |
 | `brew-desktop --export <file>.desktop` | Export a specific entry |
-| `brew-desktop --remove` | Pick exported or custom entries to remove, with linked icons |
+| `brew-desktop --remove` | **Interactive:** shows a numbered list of exported and custom entries; remove the ones you select, with linked icons |
 | `brew-desktop "<AppName>" "[ExecCommand]" "[IconNameOrPath]"` | Create a custom entry |
 
 Custom entry example:
