@@ -61,6 +61,14 @@ Then unplug and reconnect your RSP.
 
 ### 3. Add menu entries (optional)
 
+For an interactive, numbered list to choose from, run:
+
+```bash
+brew-desktop --list
+```
+
+Or export each app directly:
+
 ```bash
 brew-desktop --export sdrconnect.desktop
 brew-desktop --export rigcontrol.desktop
